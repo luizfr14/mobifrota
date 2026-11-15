@@ -12,9 +12,12 @@ spring:
   flyway:
     # As tabelas são criadas/alteradas SÓ pelos scripts em src/main/resources/db/migration (V1__, V2__...).
     enabled: true
-    # Banco que já existia antes do Flyway (criado pelo Hibernate): marca como V1 e aplica só as seguintes.
+    # O Supabase já vem com objetos próprios no schema public (ex.: função do RLS automático), então o Flyway
+    # não o considera "vazio". Baseline na versão 0 = "nada nosso existe ainda": roda V1, V2... normalmente.
+    # Banco antigo, criado pelo Hibernate antes do Flyway (já tem as tabelas): suba uma única vez com
+    # FLYWAY_BASELINE_VERSION=1 para o Flyway pular o V1.
     baseline-on-migrate: true
-    baseline-version: 1
+    baseline-version: ${FLYWAY_BASELINE_VERSION:0}
   jpa:
     show-sql: false
     hibernate:
