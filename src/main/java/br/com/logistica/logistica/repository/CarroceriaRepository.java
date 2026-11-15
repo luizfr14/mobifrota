@@ -1,0 +1,1 @@
+package br.com.logistica.logistica.repository; import br.com.logistica.logistica.model.Carroceria; import org.springframework.data.jpa.repository.JpaRepository; public interface CarroceriaRepository extends JpaRepository<Carroceria,Long>{}

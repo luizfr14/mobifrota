@@ -1,0 +1,1 @@
+package br.com.logistica.logistica.controller.dto; public record RetornoRequest(boolean aprovado,String observacao){}

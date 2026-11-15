@@ -1,0 +1,1 @@
+package br.com.logistica.logistica.controller.dto; import jakarta.validation.constraints.NotNull; import jakarta.validation.constraints.NotEmpty; import java.util.List; public record PlanejarViagemRequest(@NotNull Long caminhaoId,@NotEmpty List<Long> cargaIds){}

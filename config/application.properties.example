@@ -1,0 +1,14 @@
+# Modelo de configuracao local. Copie para "application.properties" (mesma pasta) e preencha.
+# O application.properties NAO vai para o GitHub. Nunca coloque a chave real neste .example.
+
+# Chave da HERE (developer.here.com). Apague o # e cole a sua.
+#here.api-key=COLE_SUA_CHAVE_AQUI
+
+# Endereco real e completo do CD (de onde os caminhoes saem e para onde voltam).
+#tms.depot.address=Rua Exemplo, 100, Bairro, Cidade, UF
+
+# Chave de instalacao: so serve para criar o primeiro administrador num banco vazio.
+tms.admin-api-key=minha-chave-123
+
+# Senha do usuario postgres, se for diferente de postgres123.
+#spring.datasource.password=sua_senha

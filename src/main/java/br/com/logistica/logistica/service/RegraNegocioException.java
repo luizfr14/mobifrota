@@ -1,0 +1,1 @@
+package br.com.logistica.logistica.service; public class RegraNegocioException extends RuntimeException { public RegraNegocioException(String mensagem){super(mensagem);} }

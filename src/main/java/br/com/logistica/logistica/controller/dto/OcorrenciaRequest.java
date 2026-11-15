@@ -1,0 +1,1 @@
+package br.com.logistica.logistica.controller.dto; import jakarta.validation.constraints.NotBlank; public record OcorrenciaRequest(Long cargaId,@NotBlank String descricao){}

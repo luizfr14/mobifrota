@@ -1,0 +1,1 @@
+package br.com.logistica.logistica.model.enums; public enum StatusCarga { PENDENTE, ALOCADA, CARREGADA, EM_TRANSITO, ENTREGUE, CANCELADA }

@@ -1,0 +1,1 @@
+package br.com.logistica.logistica.repository; import br.com.logistica.logistica.model.Ocorrencia; import org.springframework.data.jpa.repository.JpaRepository; import java.util.List; public interface OcorrenciaRepository extends JpaRepository<Ocorrencia,Long>{List<Ocorrencia> findBySolicitacaoIdOrderByRegistradaEmAsc(Long id);}
