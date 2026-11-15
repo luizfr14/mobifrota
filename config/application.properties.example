@@ -1,5 +1,5 @@
 # Modelo de configuracao local. Copie para "application.properties" (mesma pasta) e preencha.
-# O application.properties NAO vai para o GitHub. Nunca coloque a chave real neste .example.
+# O application.properties NAO vai para o GitHub. Nunca coloque chave ou senha real neste .example.
 
 # Chave da HERE (developer.here.com). Apague o # e cole a sua.
 #here.api-key=COLE_SUA_CHAVE_AQUI
@@ -10,5 +10,12 @@
 # Chave de instalacao: so serve para criar o primeiro administrador num banco vazio.
 tms.admin-api-key=minha-chave-123
 
-# Senha do usuario postgres, se for diferente de postgres123.
+# --- Banco compartilhado do grupo (Supabase) ---
+# Sem estas linhas, o backend usa o PostgreSQL local (banco "logistica", senha postgres123).
+# Dados em: Supabase > projeto > Connect > Session pooler. A senha e a definida ao criar o projeto.
+#spring.datasource.url=jdbc:postgresql://HOST_DO_POOLER:5432/postgres?sslmode=require
+#spring.datasource.username=postgres.ID_DO_PROJETO
+#spring.datasource.password=SENHA_DO_BANCO
+
+# PostgreSQL local com senha diferente de postgres123 (so se NAO usar o Supabase):
 #spring.datasource.password=sua_senha

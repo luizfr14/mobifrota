@@ -6,12 +6,20 @@ spring:
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres123}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      # Poucas conexões por backend: no banco compartilhado (Supabase) o limite é somado entre todos do grupo.
+      maximum-pool-size: ${DB_POOL_SIZE:3}
   flyway:
-    enabled: false
+    # As tabelas são criadas/alteradas SÓ pelos scripts em src/main/resources/db/migration (V1__, V2__...).
+    enabled: true
+    # Banco que já existia antes do Flyway (criado pelo Hibernate): marca como V1 e aplica só as seguintes.
+    baseline-on-migrate: true
+    baseline-version: 1
   jpa:
     show-sql: false
     hibernate:
-      ddl-auto: update
+      # validate: o Hibernate só confere se as tabelas batem com as entidades; nunca altera o banco.
+      ddl-auto: validate
     properties:
       hibernate:
         format_sql: true

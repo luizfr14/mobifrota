@@ -18,7 +18,31 @@ O banco (PostgreSQL) precisa estar ligado.
 4. (Opcional, para usar o atalho) copie `config\application.properties.example` para
    `config\application.properties` e preencha. Esse arquivo **não vai para o GitHub**.
 
-As tabelas do banco são criadas sozinhas quando o backend sobe pela primeira vez.
+As tabelas do banco são criadas sozinhas (pelo Flyway) quando o backend sobe pela primeira vez.
+
+### Banco compartilhado do grupo (Supabase)
+
+Para todos verem os mesmos dados, em vez do PostgreSQL local:
+
+1. Peça a um colega, **por mensagem privada**, o host, o usuário e a senha do banco do Supabase.
+2. Preencha as três linhas `spring.datasource.*` em `config\application.properties`
+   (o modelo está em `config\application.properties.example`) e suba o backend pelo `rodar-backend.cmd`.
+
+Nesse caso, você não precisa instalar o PostgreSQL. A senha do banco dá acesso total aos dados:
+nunca a coloque no código, no GitHub ou em grupo aberto.
+
+## Mudou uma entidade (`model/`)? Crie uma migração
+
+O backend **não altera mais o banco sozinho**: ele só confere se as tabelas batem com as entidades.
+Se você criar ou alterar um campo, uma tabela ou um valor de enum:
+
+1. Crie um arquivo novo em `src/main/resources/db/migration`, com o próximo número:
+   `V3__descricao_curta.sql`, `V4__...` e assim por diante.
+2. Escreva nele o SQL da mudança (ex.: `ALTER TABLE caminhao ADD COLUMN eixos integer;`).
+3. **Nunca edite um `V...sql` que já foi para o GitHub.** Para corrigir, crie outro.
+
+Ao subir, o backend aplica sozinho as migrações que faltam, inclusive no banco do Supabase.
+Valores novos de enum também precisam de migração (veja `V2__status_encerrada.sql` como exemplo).
 
 Nos comandos abaixo, `PASTA_DO_PROJETO` é a pasta onde você clonou (a que tem o `pom.xml`).
 Confira também a versão exata do Java em `C:\Program Files\Eclipse Adoptium\`.
@@ -108,3 +132,6 @@ Mesmo assim, **não mande essa pasta em zip** para ninguém.
 | `java` reclama de versão | `JAVA_HOME` não foi definido nesse terminal | cole de novo a linha do `JAVA_HOME` antes do `mvnw` |
 | Backend não conecta no banco | PostgreSQL parado | PowerShell **como administrador**: `Start-Service postgresql-x64-17` |
 | `npm run dev` diz que não acha `package.json` | terminal na pasta errada | confira o `cd ...\logistica\frontend` |
+| `Schema-validation: missing column` (ou `missing table`) | alguém mudou uma entidade sem criar migração | crie o `V...sql` correspondente (veja "Mudou uma entidade?") |
+| `Validate failed: Migrations have failed validation` | alguém editou um `V...sql` que já tinha rodado | desfaça a edição e crie uma migração nova |
+| Backend não conecta no Supabase (timeout) | rede bloqueia a porta 5432, ou o projeto foi pausado por inatividade | teste em outra rede; no painel do Supabase, clique em **Restore project** |
