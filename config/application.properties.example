@@ -4,8 +4,7 @@
 # Chave da HERE (developer.here.com). Apague o # e cole a sua.
 #here.api-key=COLE_SUA_CHAVE_AQUI
 
-# Endereco real e completo do CD (de onde os caminhoes saem e para onde voltam).
-#tms.depot.address=Rua Exemplo, 100, Bairro, Cidade, UF
+# O endereco do CD NAO fica aqui: e cadastrado no sistema, em Configuracoes > Centro de distribuicao.
 
 # Chave de instalacao: so serve para criar o primeiro administrador num banco vazio.
 tms.admin-api-key=minha-chave-123

@@ -15,8 +15,10 @@ O banco é o do grupo, no **Supabase**: não precisa instalar PostgreSQL.
 3. Na pasta `config`, copie `application.properties.example` para `application.properties` e preencha
    (apague o `#` do começo das linhas que preencher):
    - as 3 linhas `spring.datasource.*`: host, usuário e senha do banco (peça no privado a quem já tem);
-   - `here.api-key`: chave da HERE;
-   - `tms.depot.address`: endereço real e completo do CD (endereço inventado gera rota absurda).
+   - `here.api-key`: chave da HERE.
+
+   O endereço do CD **não** fica aqui: ele é cadastrado no sistema, em **Configurações → Centro de distribuição**
+   (só administrador), e vale para todo mundo.
 
    Esse arquivo **não vai para o GitHub**. Nunca o mande para ninguém nem o coloque em grupo aberto.
 

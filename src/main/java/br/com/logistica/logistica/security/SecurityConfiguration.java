@@ -62,6 +62,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/api/motoristas/login", "/api/publico/**", "/api/auth/status", "/api/auth/setup", "/api/auth/login").permitAll()
                         .requestMatchers("/api/motorista/**").hasRole("MOTORISTA")
                         .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/centro-distribuicao").hasRole("ADMIN")
                         .requestMatchers("/api/**").hasRole("LOGISTICA")
                         .anyRequest().permitAll())
                 .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class)

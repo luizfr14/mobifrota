@@ -2,7 +2,9 @@ package br.com.logistica.logistica.service;
 
 import br.com.logistica.logistica.model.Caminhao;
 import br.com.logistica.logistica.model.Carga;
+import br.com.logistica.logistica.model.CentroDistribuicao;
 import br.com.logistica.logistica.model.Endereco;
+import br.com.logistica.logistica.repository.CentroDistribuicaoRepository;
 import br.com.logistica.logistica.model.TipoParadaViagem;
 import tools.jackson.databind.JsonNode;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,28 +26,34 @@ public class HereRoutingService {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(HereRoutingService.class);
     private final RestClient http = RestClient.create();
     private final String apiKey;
-    private final String depotAddress;
+    private final CentroDistribuicaoRepository centros;
     private final String avoidAreas;
     private final double maxDropLegKm;
 
     public HereRoutingService(@Value("${here.api-key:}") String apiKey,
-                              @Value("${tms.depot.address:}") String depotAddress,
+                              CentroDistribuicaoRepository centros,
                               @Value("${here.avoid-areas:}") String avoidAreas,
                               @Value("${tms.max-drop-leg-km:50}") double maxDropLegKm) {
         this.apiKey = apiKey;
-        this.depotAddress = depotAddress;
+        this.centros = centros;
         this.avoidAreas = avoidAreas;
         this.maxDropLegKm = maxDropLegKm;
     }
 
     public RoutePlan plan(Caminhao caminhao, List<Carga> cargas) {
         requireConfiguration();
+        // O CD é cadastrado no sistema (Configurações → Centro de distribuição), igual para todos os usuários.
+        CentroDistribuicao cd = centros.findFirstByOrderByIdAsc().orElseThrow(() -> new RegraNegocioException(
+                "Cadastre o endereço do centro de distribuição em Configurações → Centro de distribuição (somente administrador)."));
+        String depotAddress = formatAddress(cd.getEndereco());
+        Endereco cdEndereco = cd.getEndereco();
         GeoPoint depot;
         try {
-            depot = geocode(depotAddress);
+            depot = cdEndereco.getLatitude() != null && cdEndereco.getLongitude() != null
+                    ? new GeoPoint(cdEndereco.getLatitude(), cdEndereco.getLongitude()) : geocode(depotAddress);
         } catch (EnderecoImprecisoException e) {
-            throw new EnderecoImprecisoException("Endereço do centro de distribuição inválido (configuração TMS_DEPOT_ADDRESS / tms.depot.address). "
-                    + e.getMessage() + " Corrija a configuração e reinicie o backend.");
+            throw new EnderecoImprecisoException("Endereço do centro de distribuição inválido. " + e.getMessage()
+                    + " Corrija em Configurações → Centro de distribuição.");
         }
         List<StopPoint> deliveries = new ArrayList<>();
         for (Carga carga : cargas) {
@@ -282,8 +290,7 @@ public class HereRoutingService {
     }
 
     private void requireConfiguration() {
-        if (apiKey == null || apiKey.isBlank()) throw new RegraNegocioException("Configure HERE_API_KEY para calcular rotas.");
-        if (depotAddress == null || depotAddress.isBlank()) throw new RegraNegocioException("Configure TMS_DEPOT_ADDRESS com o endereço do centro de distribuição.");
+        if (apiKey == null || apiKey.isBlank()) throw new RegraNegocioException("Configure a chave HERE (here.api-key) para calcular rotas.");
     }
 
     private String formatAddress(Endereco e) {

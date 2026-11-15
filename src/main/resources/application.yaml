@@ -36,8 +36,6 @@ here:
   api-key: ${HERE_API_KEY:}
   avoid-areas: ${HERE_AVOID_AREAS:}
 tms:
-  depot:
-    address: ${TMS_DEPOT_ADDRESS:}
   max-drop-leg-km: ${TMS_MAX_DROP_LEG_KM:50}
   arrival-radius-meters: ${TMS_ARRIVAL_RADIUS_METERS:150}
   admin-api-key: ${TMS_ADMIN_API_KEY:}

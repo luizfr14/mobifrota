@@ -125,6 +125,7 @@ const NAV_ITEMS = [
   { id: 'motoristas', label: 'Motoristas', icon: Users, section: 'FROTA' },
   { id: 'clientes', label: 'Clientes', icon: Building2, section: 'PARCEIROS' },
   { id: 'fornecedores', label: 'Fornecedores', icon: Warehouse, section: 'PARCEIROS' },
+  { id: 'centro', label: 'Centro de distribuição', icon: MapPin, section: 'CONFIGURAÇÕES' },
   { id: 'tipos-carga', label: 'Tipos de carga', icon: Package, section: 'CONFIGURAÇÕES' },
   { id: 'tipos-carroceria', label: 'Tipos de carroceria', icon: Settings2, section: 'CONFIGURAÇÕES' },
   { id: 'usuarios', label: 'Usuários', icon: ShieldCheck, section: 'CONFIGURAÇÕES', adminOnly: true },
@@ -142,9 +143,11 @@ function LogisticsApp({ session, onLogout }) {
   const refresh = useCallback(async (quiet = false) => {
     if (!quiet) setBusy(true);
     try {
-      const paths = ['viagens', 'cargas/pendentes', 'motoristas/acessos', 'cargas', 'caminhoes', 'motoristas', 'clientes', 'fornecedores', 'carrocerias', 'tipos-carga', 'tipos-carroceria'];
+      const paths = ['viagens', 'cargas/pendentes', 'motoristas/acessos', 'cargas', 'caminhoes', 'motoristas', 'clientes', 'fornecedores', 'carrocerias', 'tipos-carga', 'tipos-carroceria', 'centro-distribuicao'];
       const values = await Promise.all(paths.map(path => api(`/api/${path}`, { token: session.token })));
       const next = Object.fromEntries(paths.map((path, i) => [path.replaceAll('/', '_'), values[i]]));
+      // O CD é um registro único (204 = ainda não cadastrado); vira lista para o checklist de configuração.
+      next['centro-distribuicao'] = next['centro-distribuicao'] ? [next['centro-distribuicao']] : [];
       setData(next);
     } catch (e) { showNotice(e.message, 'error'); if (/sessão|credenciais/i.test(e.message)) onLogout(); }
     finally { setBusy(false); }
@@ -175,6 +178,7 @@ function LogisticsApp({ session, onLogout }) {
         {page === 'inicio' && <Overview data={data} go={go} openPlanner={openPlanner} onSelectTrip={id => { setSelectedTrip(id); go('viagens'); }} />}
         {page === 'viagens' && <TripPage {...common} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} plannerRequested={plannerRequested} clearPlannerRequest={() => setPlannerRequested(false)} />}
         {page === 'indicadores' && <IndicatorsPage session={session} showNotice={showNotice} />}
+        {page === 'centro' && <CentroPage {...common} isAdmin={isAdmin} />}
         {CRUD_CONFIG[page] && (!CRUD_CONFIG[page].adminOnly || isAdmin) && <CrudPage key={page} {...common} config={CRUD_CONFIG[page]} />}
       </div>
     </main>
@@ -186,7 +190,43 @@ function PageHeader({ kicker, title, description, action }) {
   return <div className="page-header"><div><p className="eyebrow">{kicker}</p><h1>{title}</h1><p className="page-description">{description}</p></div>{action}</div>;
 }
 
+/** Centro de distribuição: dado da empresa, igual para todos. Só o administrador edita; o endereço é conferido na HERE. */
+function CentroPage({ session, data, refresh, showNotice, isAdmin }) {
+  const atual = (data['centro-distribuicao'] || [])[0];
+  const vazio = { nome: '', endereco: { cep: '', logradouro: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' } };
+  const [form, setForm] = useState(() => atual ? structuredClone(atual) : vazio);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => { if (atual) setForm(structuredClone(atual)); }, [atual?.id, atual?.atualizadoEm]);
+  const setEnd = (campo, valor) => setForm(f => ({ ...f, endereco: { ...f.endereco, [campo]: valor } }));
+  async function submit(e) {
+    e.preventDefault(); setBusy(true); setError('');
+    const end = { ...form.endereco, cep: (form.endereco.cep || '').replace(/\D/g, '') || null, uf: (form.endereco.uf || '').toUpperCase() };
+    try {
+      await api('/api/centro-distribuicao', { token: session.token, method: 'PUT', body: JSON.stringify({ nome: form.nome, endereco: end }) });
+      showNotice('Centro de distribuição salvo. As próximas viagens já saem deste endereço.');
+      await refresh();
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  return <div className="page-stack">
+    <PageHeader kicker="CONFIGURAÇÕES" title="Centro de distribuição" description="De onde os caminhões saem e para onde voltam. Vale para todos os usuários e todas as viagens planejadas a partir de agora." />
+    <section className="panel">
+      {!atual && <div className="inline-error form-error"><AlertCircle size={16} />Nenhum CD cadastrado: não é possível planejar viagens até {isAdmin ? 'você cadastrar' : 'um administrador cadastrar'} o endereço.</div>}
+      {atual?.atualizadoEm && <p className="muted">Última alteração: {new Date(atual.atualizadoEm).toLocaleString('pt-BR')}{atual.atualizadoPor ? ` por ${atual.atualizadoPor}` : ''}.</p>}
+      <form className="entity-form" onSubmit={submit}>
+        <Field label="Nome" wide><input required maxLength={100} disabled={!isAdmin} placeholder="Ex.: CD Campinas" value={form.nome || ''} onChange={e => setForm(f => ({ ...f, nome: e.target.value }))} /></Field>
+        {addrFields.map(field => { const campo = field.name.replace('endereco.', ''); return <Field key={field.name} label={field.label}><input required={field.required} maxLength={field.maxLength} disabled={!isAdmin} placeholder={field.placeholder} value={form.endereco?.[campo] ?? ''} onChange={e => setEnd(campo, e.target.value)} /></Field>; })}
+        {error && <div className="inline-error form-error"><AlertCircle size={16} />{error}</div>}
+        {isAdmin ? <div className="modal-footer"><button className="button primary" disabled={busy}>{busy ? <span className="spinner" /> : <><Check size={16} /> Salvar</>}</button></div>
+          : <p className="muted">Somente administradores podem alterar o centro de distribuição.</p>}
+      </form>
+    </section>
+  </div>;
+}
+
 const SETUP_STEPS = [
+  { page: 'centro', key: 'centro-distribuicao', title: 'Centro de distribuição', text: 'De onde os caminhões saem e voltam.' },
   { page: 'tipos-carroceria', key: 'tipos-carroceria', title: 'Tipos de carroceria', text: 'Ex.: baú, sider, refrigerada.' },
   { page: 'carrocerias', key: 'carrocerias', title: 'Carrocerias', text: 'Dimensões e capacidade útil.' },
   { page: 'caminhoes', key: 'caminhoes', title: 'Caminhões', text: 'Placa, PBT e carroceria instalada.' },
