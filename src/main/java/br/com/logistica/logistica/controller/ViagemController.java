@@ -246,6 +246,9 @@ public class ViagemController {
         exigir(v.getStatus() == StatusSolicitacao.ALOCADA, "Viagem precisa estar planejada.");
         exigir(v.getMotorista() != null, "Escale o motorista antes do despacho.");
         exigir(apto(v.getMotorista()), "O motorista deixou de estar apto para a viagem (inativo ou CNH vencida).");
+        // Confere a categoria de novo: o cadastro pode ter mudado depois da escala (CTB, art. 143).
+        exigir(v.getMotorista().getCnhCategoria() != null && v.getMotorista().getCnhCategoria() != CategoriaCnh.B,
+                "A CNH categoria B não habilita a dirigir caminhão. Escale um motorista com CNH C, D ou E.");
         exigir(v.getCaminhao().getStatus() == StatusCaminhao.RESERVADO, "Caminhão não está reservado para esta viagem.");
         List<Carga> cs = cargas.findBySolicitacaoIdOrderByOrdemEntregaAsc(id);
         exigir(!cs.isEmpty(), "Viagem sem cargas.");

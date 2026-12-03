@@ -38,6 +38,9 @@ public class CapacidadeService {
         BigDecimal pesoCarroceria = carroceria.getPesoProprioKg();
         exigir(pesoCarroceria != null && pesoCarroceria.signum() >= 0, "Informe o peso próprio da carroceria antes de planejar a viagem.");
         exigir(caminhao.getTaraKg() != null, "Informe a tara do caminhão " + caminhao.getPlaca() + " no cadastro antes de planejar a viagem.");
+        // A rota de caminhão (HERE) depende das medidas externas: sem elas, viadutos e túneis baixos não seriam evitados.
+        exigir(caminhao.getAlturaTotalM() != null && caminhao.getLarguraTotalM() != null && caminhao.getComprimentoTotalM() != null,
+                "Informe altura, largura e comprimento totais do caminhão " + caminhao.getPlaca() + " no cadastro antes de planejar a viagem.");
         exigir(peso.compareTo(carroceria.getCapacidadePesoKg()) <= 0, "O peso das cargas excede a capacidade útil da carroceria.");
         // PBT = tara do veículo + carroceria + carga (Lei da Balança).
         exigir(pesoBruto(caminhao, peso).compareTo(caminhao.getCapacidadePesoKg()) <= 0,

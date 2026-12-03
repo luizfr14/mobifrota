@@ -131,7 +131,7 @@ public class SugestaoViagemService {
         } catch (RegraNegocioException e) {
             if (frota.size() == 1) return e.getMessage();
         }
-        return "Nenhum caminhão da frota comporta esta carga (carroceria, peso, volume ou tara não informada).";
+        return "Nenhum caminhão da frota comporta esta carga (carroceria, peso, volume, ou tara/medidas do caminhão não informadas).";
     }
 
     private boolean proximas(Carga a, Carga b) {

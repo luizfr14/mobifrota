@@ -43,6 +43,11 @@ class RegrasNovasTests {
     void semTaraInformadaNaoPlaneja() {
         Caminhao t = caminhao(new BigDecimal("16000"), null);
         assertThrows(RegraNegocioException.class, () -> capacidade.validar(t, List.of(carga("Leve", 100, "Campinas"))));
+        // Mesma regra para as medidas externas, que a rota de caminhão (HERE) usa.
+        Caminhao semAltura = caminhao(new BigDecimal("16000"), new BigDecimal("6000"));
+        semAltura.setAlturaTotalM(null);
+        RegraNegocioException e = assertThrows(RegraNegocioException.class, () -> capacidade.validar(semAltura, List.of(carga("Leve", 100, "Campinas"))));
+        assertTrue(e.getMessage().contains("altura"));
     }
 
     @Test
@@ -114,6 +119,9 @@ class RegrasNovasTests {
         t.setCarroceria(c);
         t.setCapacidadePesoKg(pbt);
         t.setTaraKg(tara);
+        t.setAlturaTotalM(new BigDecimal("3.9"));
+        t.setLarguraTotalM(new BigDecimal("2.6"));
+        t.setComprimentoTotalM(new BigDecimal("10.5"));
         t.setStatus(StatusCaminhao.DISPONIVEL);
         return t;
     }
