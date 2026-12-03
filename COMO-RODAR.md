@@ -64,18 +64,18 @@ powershell -ExecutionPolicy Bypass -File .\dados-demo.ps1
 ```
 Para o site publicado: acrescente `-Api https://ENDERECO-DO-SITE`.
 
-## Publicar na internet (Render)
+## Site publicado (Railway)
 
-O `Dockerfile` monta a tela e o backend juntos: um endereço só, com HTTPS (necessário para o GPS do celular).
+No ar em **https://mobifrota.up.railway.app**. O `Dockerfile` monta a tela e o backend juntos: um endereço só,
+com HTTPS (necessário para o GPS do celular). Usa o mesmo banco do Supabase.
 
-1. Em [render.com](https://render.com), entre com a conta do GitHub dona do repositório.
-2. **New → Web Service** → escolha o repositório → **Language: Docker** → plano **Free**.
-3. Em **Environment Variables**, cadastre (mesmos valores do `config\application.properties`):
-   `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` e `HERE_API_KEY`.
-4. **Deploy**. A primeira montagem leva alguns minutos; está no ar quando o log mostrar `Started LogisticaApplication`.
+Para publicar de novo do zero: no [Railway](https://railway.app), **New Project → Deploy from GitHub repo**,
+região **US East**; em **Variables** cadastre `PORT=8080`, `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
+`SPRING_DATASOURCE_PASSWORD` e `HERE_API_KEY` (mesmos valores do `config\application.properties`), clique em
+**Apply changes** e, em **Settings → Networking → Generate Domain**, use a porta 8080. Se o endereço mudar,
+cadastre também `TMS_CORS_ALLOWED_ORIGINS=https://NOVO-ENDERECO` (sem isso o login dá "o servidor recusou o pedido").
 
-No plano grátis o serviço "dorme" após 15 min sem acesso e demora para acordar: abra o site uns 10 minutos
-antes de usar. Cada `git push` na `main` publica de novo.
+Cada `git push` na `main` publica de novo (o site fica cerca de 1 minuto fora). **Não dê push no dia da apresentação.**
 
 ## Antes de mexer no código
 
