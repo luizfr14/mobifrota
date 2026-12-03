@@ -97,8 +97,13 @@ function LoginScreen({ onLogin }) {
   </main>;
 }
 
-function Field({ label, icon: Icon, children, hint, wide = false }) {
-  return <label className={`field ${wide ? 'wide' : ''}`}><span>{label}</span><div className={Icon ? 'input-icon-wrap' : ''}>{Icon && <Icon size={16} />}{children}</div>{hint && <small>{hint}</small>}</label>;
+/**
+ * Campo de formulário. Com um único controle usa <label>. Em grupos (assinatura, foto, lista de opções) use `group`:
+ * dentro de um <label> o navegador repassa o clique ao primeiro botão interno (a assinatura se apagava ao soltar o mouse).
+ */
+function Field({ label, icon: Icon, children, hint, wide = false, group = false }) {
+  const Tag = group ? 'div' : 'label';
+  return <Tag className={`field ${wide ? 'wide' : ''}`} {...(group ? { role: 'group', 'aria-label': label } : {})}><span>{label}</span><div className={Icon ? 'input-icon-wrap' : ''}>{Icon && <Icon size={16} />}{children}</div>{hint && <small>{hint}</small>}</Tag>;
 }
 
 function App() {
@@ -563,7 +568,7 @@ function EntityModal({ config, session, data, modal, onClose, onSave, showNotice
     <form className="entity-form" onSubmit={submit}>
       {fields.map(field => {
         if (field.type === 'checkbox') return <label key={field.name} className="toggle-field"><span><b>{field.label}</b>{field.hint && <small>{field.hint}</small>}</span><input type="checkbox" checked={Boolean(deepGet(form, field.name))} onChange={e => change(field, e.target.checked)} /></label>;
-        if (field.type === 'multi') { const options = data[field.source] || []; return <Field key={field.name} label={field.label} hint={field.hint} wide>{options.length ? <div className="check-list">{options.map(option => <label key={option.id}><input type="checkbox" checked={(deepGet(form, field.name) || []).includes(String(option.id))} onChange={e => change(field, e.target.checked ? [...(deepGet(form, field.name) || []), String(option.id)] : (deepGet(form, field.name) || []).filter(id => id !== String(option.id)))} /><span>{option[field.optionLabel]}</span></label>)}</div> : <small className="muted">Nenhum tipo de carroceria cadastrado ainda.</small>}</Field>; }
+        if (field.type === 'multi') { const options = data[field.source] || []; return <Field key={field.name} label={field.label} hint={field.hint} wide group>{options.length ? <div className="check-list">{options.map(option => <label key={option.id}><input type="checkbox" checked={(deepGet(form, field.name) || []).includes(String(option.id))} onChange={e => change(field, e.target.checked ? [...(deepGet(form, field.name) || []), String(option.id)] : (deepGet(form, field.name) || []).filter(id => id !== String(option.id)))} /><span>{option[field.optionLabel]}</span></label>)}</div> : <small className="muted">Nenhum tipo de carroceria cadastrado ainda.</small>}</Field>; }
         if (field.type === 'select' || field.type === 'selectStatic') {
           const options = field.type === 'selectStatic' ? field.options
             : (data[field.source] || []).filter(o => !field.optionFilter || field.optionFilter(o, data, modal.row) || String(o.id) === String(deepGet(form, field.name)))
@@ -988,8 +993,8 @@ function DeliveryModal({ stop, busy, onClose, onConfirm }) {
       <Field label="Nome de quem recebeu" wide><input required maxLength={100} value={nome} onChange={e => setNome(e.target.value)} autoComplete="off" /></Field>
       <Field label="Documento (opcional)" hint="Só números. Fica mascarado para a logística."><input inputMode="numeric" maxLength={18} value={documento} onChange={e => setDocumento(e.target.value)} autoComplete="off" /></Field>
       <Field label="Observação (opcional)"><input maxLength={500} value={obs} onChange={e => setObs(e.target.value)} placeholder="Ex.: deixado na portaria" /></Field>
-      <Field label="Assinatura do recebedor" wide><SignaturePad onChange={setAssinatura} /></Field>
-      <Field label="Foto da mercadoria ou do canhoto (opcional)" wide hint="Fotografe a carga entregue ou o canhoto assinado, não a pessoa."><div className="photo-picker">{foto ? <><img src={foto} alt="Prévia da foto" /><button type="button" className="text-button" onClick={() => setFoto('')}><X size={14} /> Remover</button></> : <label className="button secondary"><Camera size={15} /> Tirar foto<input type="file" accept="image/*" capture="environment" onChange={pickPhoto} hidden /></label>}</div></Field>
+      <Field label="Assinatura do recebedor" wide group><SignaturePad onChange={setAssinatura} /></Field>
+      <Field label="Foto da mercadoria ou do canhoto (opcional)" wide group hint="Fotografe a carga entregue ou o canhoto assinado, não a pessoa."><div className="photo-picker">{foto ? <><img src={foto} alt="Prévia da foto" /><button type="button" className="text-button" onClick={() => setFoto('')}><X size={14} /> Remover</button></> : <label className="button secondary"><Camera size={15} /> Tirar foto<input type="file" accept="image/*" capture="environment" onChange={pickPhoto} hidden /></label>}</div></Field>
       <p className="privacy-note"><ShieldCheck size={14} /> Nome, documento, assinatura e foto são usados apenas como comprovante desta entrega.</p>
       {error && <div className="inline-error form-error"><AlertCircle size={16} />{error}</div>}
       <div className="modal-footer"><button type="button" className="button secondary" onClick={onClose}>Cancelar</button><button className="button primary" disabled={busy || !nome.trim()}>{busy ? <span className="spinner" /> : <><CheckCircle2 size={16} /> Confirmar entrega</>}</button></div>
