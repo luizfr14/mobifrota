@@ -26,5 +26,7 @@ public class ParadaViagem {
     @Column(name = "previsao_chegada") private LocalDateTime previsaoChegada;
     /** Restrição de circulação apontada pela HERE no trecho até esta parada (ex.: peso máximo, horário). */
     @Column(name = "alerta_restricao", length = 500) private String alertaRestricao;
+    /** Chegada fora do horário de recebimento do cliente: quanto o caminhão espera até a abertura. */
+    @Column(name = "aviso_horario", length = 300) private String avisoHorario;
     @Column(name = "chegada_em") private LocalDateTime chegadaEm;
 }

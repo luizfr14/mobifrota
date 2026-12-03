@@ -105,8 +105,8 @@ $null     = Garantir 'Paulo Souza (CNH B)'    '/api/motoristas' cpf @{ nome = 'P
 Write-Host "Fornecedor e clientes"
 $forn = Garantir 'Distribuidora Litoral' '/api/fornecedores' cnpj @{ razaoSocial = 'Distribuidora Litoral Ltda (ficticia)'; nomeFantasia = 'Distribuidora Litoral'; cnpj = '11111111000111'; endereco = (End 'Avenida Senador Feijó' '500' 'Vila Mathias' 'Santos'); ativo = $true }
 $fatec = Garantir 'Cliente na Fatec'   '/api/clientes' documento @{ nome = 'Cliente Demonstração Fatec'; documento = '22222222000122'; endereco = (End 'Avenida Bartolomeu de Gusmão' '110' 'Ponta da Praia' 'Santos'); ativo = $true }
-$merc  = Garantir 'Mercado Gonzaga'    '/api/clientes' documento @{ nome = 'Mercado Gonzaga (ficticio)'; documento = '33333333000133'; endereco = (End 'Avenida Ana Costa' '340' 'Gonzaga' 'Santos'); ativo = $true }
-$pada  = Garantir 'Padaria Boqueirao'  '/api/clientes' documento @{ nome = 'Padaria Boqueirão (ficticia)'; documento = '44444444000144'; endereco = (End 'Avenida Conselheiro Nébias' '500' 'Boqueirão' 'Santos'); ativo = $true }
+$merc  = Garantir 'Mercado Gonzaga'    '/api/clientes' documento @{ nome = 'Mercado Gonzaga (ficticio)'; documento = '33333333000133'; endereco = (End 'Avenida Ana Costa' '340' 'Gonzaga' 'Santos'); horarioAbertura = '07:00'; horarioFechamento = '18:00'; ativo = $true }
+$pada  = Garantir 'Padaria Boqueirao'  '/api/clientes' documento @{ nome = 'Padaria Boqueirão (ficticia)'; documento = '44444444000144'; endereco = (End 'Avenida Conselheiro Nébias' '500' 'Boqueirão' 'Santos'); horarioAbertura = '05:00'; horarioFechamento = '11:00'; ativo = $true }
 $sv    = Garantir 'Mercado Sao Vicente' '/api/clientes' documento @{ nome = 'Mercado São Vicente (ficticio)'; documento = '55555555000155'; endereco = (End 'Rua Frei Gaspar' '100' 'Centro' 'São Vicente'); ativo = $true }
 
 # --- Cargas pendentes ---

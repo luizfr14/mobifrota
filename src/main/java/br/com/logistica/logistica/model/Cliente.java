@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalTime;
+
 /** Destino da carga (local de entrega). */
 @Entity
 @Table(name = "cliente")
@@ -45,6 +47,16 @@ public class Cliente {
     @Valid
     @Embedded
     private Endereco endereco;
+
+    /**
+     * Janela em que o cliente recebe mercadoria (vale para todos os dias). As duas vazias = recebe a qualquer hora.
+     * Usada na previsão de chegada: fora da janela, o caminhão espera a abertura.
+     */
+    @Column(name = "horario_abertura")
+    private LocalTime horarioAbertura;
+
+    @Column(name = "horario_fechamento")
+    private LocalTime horarioFechamento;
 
     @Column(name = "ativo", nullable = false)
     private boolean ativo = true;

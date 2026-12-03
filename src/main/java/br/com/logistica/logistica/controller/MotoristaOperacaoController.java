@@ -88,7 +88,7 @@ public class MotoristaOperacaoController {
             return new ViagemMotoristaResponse.ParadaMotorista(p.getId(), p.getOrdem(), p.getTipo().name(),
                     c == null ? null : c.getId(), c == null ? null : c.getDescricao(), c == null ? null : c.getCliente().getNome(),
                     p.getEndereco(), p.getLatitude(), p.getLongitude(), p.getStatus().name(), p.getPrevisaoChegada(),
-                    c == null ? null : c.getStatus(), p.getPolylineTrecho(), p.getAlertaRestricao());
+                    c == null ? null : c.getStatus(), p.getPolylineTrecho(), p.getAlertaRestricao(), p.getAvisoHorario());
         }).toList();
         RastreamentoPosicao ultima = posicoes.findFirstBySolicitacaoIdAndMotoristaIdOrderByRecebidaEmDesc(v.getId(), principal.motoristaId()).orElse(null);
         var posAtual = ultima == null ? null

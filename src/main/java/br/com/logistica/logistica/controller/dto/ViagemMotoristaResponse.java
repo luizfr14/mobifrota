@@ -14,5 +14,5 @@ public record ViagemMotoristaResponse(Long viagemId, String status, List<ParadaM
     public record ParadaMotorista(Long paradaId, Integer ordem, String tipo, Long cargaId, String descricaoCarga, String cliente,
                                   String endereco, BigDecimal latitude, BigDecimal longitude, String status,
                                   LocalDateTime previsaoChegada, StatusCarga statusCarga, String polylineTrecho,
-                                  String alertaRestricao) { }
+                                  String alertaRestricao, String avisoHorario) { }
 }

@@ -165,7 +165,8 @@ public class ViagemController {
         for (ParadaViagem p : novas) {
             Carga c = p.getCarga();
             if (c != null && c.getPrazoEntrega() != null && p.getPrevisaoChegada().toLocalDate().isAfter(c.getPrazoEntrega())) {
-                throw new RegraNegocioException("Mesmo saindo agora, a rota chega depois do prazo da carga \"" + c.getDescricao() + "\".");
+                throw new RegraNegocioException("Mesmo saindo agora, a rota chega depois do prazo da carga \"" + c.getDescricao() + "\""
+                        + (p.getAvisoHorario() != null ? ", contando a espera pelo horário de recebimento do cliente." : "."));
             }
         }
         novas.stream().filter(p -> p.getTipo() == TipoParadaViagem.RETORNO_CD).findFirst()
@@ -178,6 +179,8 @@ public class ViagemController {
         cargas.saveAll(escolhidas);
         long comAlerta = novas.stream().filter(p -> p.getAlertaRestricao() != null).count();
         if (comAlerta > 0) registrar(v, null, "Rota calculada com " + comAlerta + " trecho(s) com restrição para o caminhão. Confira antes de despachar.");
+        long foraDoHorario = novas.stream().filter(p -> p.getAvisoHorario() != null).count();
+        if (foraDoHorario > 0) registrar(v, null, avisoForaDoHorario(foraDoHorario) + " Confira antes de despachar.");
         return ResponseEntity.ok(viagens.save(v));
     }
 
@@ -262,9 +265,13 @@ public class ViagemController {
         v.getCaminhao().setStatus(StatusCaminhao.EM_VIAGEM);
         v.getMotorista().setDisponivel(false);
         previsao.recalcular(id, agora); // previsões passam a contar da saída real
-        paradas.findBySolicitacaoIdOrderByOrdemAsc(id).stream().filter(p -> p.getTipo() == TipoParadaViagem.RETORNO_CD).findFirst()
+        List<ParadaViagem> rota = paradas.findBySolicitacaoIdOrderByOrdemAsc(id);
+        rota.stream().filter(p -> p.getTipo() == TipoParadaViagem.RETORNO_CD).findFirst()
                 .ifPresent(p -> v.setDataPrevista(p.getPrevisaoChegada().toLocalDate()));
-        registrar(v, null, "Viagem despachada com " + v.getMotorista().getNome() + " no caminhão " + v.getCaminhao().getPlaca() + ".");
+        long foraDoHorario = rota.stream().filter(p -> p.getAvisoHorario() != null).count();
+        // Fora do horário do cliente não impede o despacho: fica registrado e o motorista decide onde parar.
+        registrar(v, null, "Viagem despachada com " + v.getMotorista().getNome() + " no caminhão " + v.getCaminhao().getPlaca() + "."
+                + (foraDoHorario > 0 ? " " + avisoForaDoHorario(foraDoHorario) : ""));
         return ResponseEntity.ok(viagens.save(v));
     }
 
@@ -369,6 +376,11 @@ public class ViagemController {
         o.setDescricao(descricao);
         o.setAutor(UsuarioService.autorAtual()); // quem fez: usuário logado na logística
         return ocorrencias.save(o);
+    }
+
+    private static String avisoForaDoHorario(long quantidade) {
+        return quantidade + " entrega(s) com chegada fora do horário de recebimento do cliente: o motorista aguarda a abertura"
+                + " (as previsões já consideram a espera).";
     }
 
     private static boolean apto(Motorista m) {
