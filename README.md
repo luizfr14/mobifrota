@@ -63,6 +63,9 @@ Para desligar: **Ctrl + C** nos dois terminais (se perguntar `S/N`, digite **S**
 - O banco é o mesmo do site: o que você cadastra no localhost aparece no site, e vice-versa.
 - Todo `git push` na `main` publica o site de novo (fica cerca de 1 minuto fora). **No dia da apresentação, ninguém dá push.**
 - Usar logística e motorista ao mesmo tempo: abra o motorista em **outra aba**.
+- **Apresentação sem estar no local da entrega:** o padrão é confirmar só a até 150 m da parada. Para liberar,
+  acrescente `tms.arrival-radius-meters=20000000` e `tms.driver-max-gps-accuracy-meters=100000` no `application.properties`
+  (no site: variáveis `TMS_ARRIVAL_RADIUS_METERS` e `TMS_DRIVER_MAX_GPS_ACCURACY_METERS`). Depois, remova.
 
 ## Deu problema?
 

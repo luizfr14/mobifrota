@@ -34,7 +34,7 @@ class UsuarioServiceTests {
     }
 
     @Test
-    void firstAdminRequiresInstallationKey() {
+    void firstAdminRequiresInstallationKeyAndSetupClosesAfterwards() {
         when(usuarios.count()).thenReturn(0L);
         assertThrows(CredenciaisInvalidasException.class,
                 () -> service.configurarPrimeiroAdmin("errada", "Ana", "ana@x.com", "senha-forte-123"));
@@ -42,10 +42,8 @@ class UsuarioServiceTests {
         assertEquals(PerfilUsuario.ADMIN, sessao.perfil());
         assertEquals("ana@x.com", sessao.email(), "e-mail normalizado");
         assertFalse(sessao.accessToken().isBlank());
-    }
 
-    @Test
-    void setupIsClosedOnceUsersExist() {
+        // com um usuário já cadastrado, a instalação fica fechada
         when(usuarios.count()).thenReturn(1L);
         assertThrows(ConflitoException.class,
                 () -> service.configurarPrimeiroAdmin("chave-de-instalacao-forte", "Invasor", "x@x.com", "senha-forte-123"));

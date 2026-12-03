@@ -1,11 +1,18 @@
 package br.com.logistica.logistica;
 
+import br.com.logistica.logistica.controller.ViagemController;
 import br.com.logistica.logistica.controller.dto.ComprovanteEntregaResponse;
+import br.com.logistica.logistica.controller.dto.MotoristaViagemRequest;
 import br.com.logistica.logistica.model.*;
+import br.com.logistica.logistica.model.enums.CategoriaCnh;
 import br.com.logistica.logistica.model.enums.StatusCaminhao;
 import br.com.logistica.logistica.model.enums.StatusCarga;
+import br.com.logistica.logistica.model.enums.StatusSolicitacao;
 import br.com.logistica.logistica.repository.CaminhaoRepository;
 import br.com.logistica.logistica.repository.CargaRepository;
+import br.com.logistica.logistica.repository.MotoristaRepository;
+import br.com.logistica.logistica.repository.ParadaViagemRepository;
+import br.com.logistica.logistica.repository.SolicitacaoRepository;
 import br.com.logistica.logistica.service.CapacidadeService;
 import br.com.logistica.logistica.service.ImagemDataUrl;
 import br.com.logistica.logistica.service.RegraNegocioException;
@@ -16,12 +23,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/** Regras introduzidas na revisão: PBT com tara, sugestão de viagens, validação de imagem e máscara de documento. */
+/** Regras de negócio: PBT com tara, sugestão de viagens, CNH do motorista, validação de imagem e máscara de documento. */
 class RegrasNovasTests {
     private static final AtomicLong IDS = new AtomicLong(1);
     private final CapacidadeService capacidade = new CapacidadeService();
@@ -99,7 +107,54 @@ class RegrasNovasTests {
         assertNull(ComprovanteEntregaResponse.mascarar(null));
     }
 
+    @Test
+    void cnhInadequadaNaoEscalaNemDespacha() {
+        SolicitacaoRepository viagens = mock(SolicitacaoRepository.class);
+        CargaRepository cargas = mock(CargaRepository.class);
+        MotoristaRepository motoristas = mock(MotoristaRepository.class);
+        ParadaViagemRepository paradas = mock(ParadaViagemRepository.class);
+        ViagemController controller = new ViagemController(viagens, cargas, mock(CaminhaoRepository.class), motoristas,
+                null, paradas, null, null, null, null, capacidade, null, null);
+
+        Solicitacao viagem = new Solicitacao();
+        viagem.setStatus(StatusSolicitacao.ALOCADA);
+        Carga carregada = carga("A", 100, "Santos");
+        carregada.setStatus(StatusCarga.CARREGADA);
+        when(viagens.findById(1L)).thenReturn(Optional.of(viagem));
+        when(cargas.findBySolicitacaoIdOrderByOrdemEntregaAsc(1L)).thenReturn(List.of(carregada));
+        when(paradas.findBySolicitacaoIdOrderByOrdemAsc(1L)).thenReturn(List.of(new ParadaViagem()));
+        Motorista categoriaB = motorista(10L, CategoriaCnh.B, LocalDate.now().plusYears(1));
+        Motorista vencida = motorista(11L, CategoriaCnh.E, LocalDate.now().minusDays(1));
+        when(motoristas.findById(10L)).thenReturn(Optional.of(categoriaB));
+        when(motoristas.findById(11L)).thenReturn(Optional.of(vencida));
+
+        // escala: categoria B e CNH vencida são recusadas
+        var b = assertThrows(RegraNegocioException.class, () -> controller.atribuirMotorista(1L, new MotoristaViagemRequest(10L)));
+        assertTrue(b.getMessage().contains("categoria B"));
+        var v = assertThrows(RegraNegocioException.class, () -> controller.atribuirMotorista(1L, new MotoristaViagemRequest(11L)));
+        assertTrue(v.getMessage().contains("CNH vencida"));
+        assertNull(viagem.getMotorista());
+
+        // despacho: confere de novo, mesmo que o motorista já esteja na viagem
+        viagem.setMotorista(categoriaB);
+        var d = assertThrows(RegraNegocioException.class, () -> controller.despachar(1L));
+        assertTrue(d.getMessage().contains("categoria B"));
+        viagem.setMotorista(vencida);
+        assertThrows(RegraNegocioException.class, () -> controller.despachar(1L));
+        assertEquals(StatusSolicitacao.ALOCADA, viagem.getStatus());
+    }
+
     // ---------- fixtures ----------
+
+    private static Motorista motorista(Long id, CategoriaCnh categoria, LocalDate validade) {
+        Motorista m = new Motorista();
+        m.setId(id);
+        m.setAtivo(true);
+        m.setDisponivel(true);
+        m.setCnhCategoria(categoria);
+        m.setCnhValidade(validade);
+        return m;
+    }
 
     private static Caminhao caminhao(BigDecimal pbt, BigDecimal tara) {
         TipoCarroceria bau = new TipoCarroceria();
