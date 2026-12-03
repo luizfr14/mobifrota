@@ -17,7 +17,7 @@ const STATUS_LABEL = {
   RESERVADO: 'Reservado', EM_VIAGEM: 'Em viagem', MANUTENCAO: 'Manutenção', INATIVO: 'Inativo', ENCERRADA: 'Encerrada',
 };
 const STATUS_TONE = {
-  PENDENTE: 'amber', ALOCADA: 'blue', CARREGADA: 'violet', EM_TRANSITO: 'blue',
+  PENDENTE: 'amber', ALOCADA: 'gray', CARREGADA: 'violet', EM_TRANSITO: 'blue',
   ENTREGUE: 'green', CONCLUIDA: 'green', CANCELADA: 'gray', DISPONIVEL: 'green',
   RESERVADO: 'amber', EM_VIAGEM: 'blue', MANUTENCAO: 'red', INATIVO: 'gray', ENCERRADA: 'red',
 };
@@ -70,7 +70,7 @@ function LoginScreen({ onLogin }) {
   }
   const firstAccess = mode === 'logistica' && setup;
   return <main className="auth-page">
-    <div className="auth-brand"><div className="brand-mark"><Route size={21} /></div><span>mobi<span className="brand-light">frota</span></span><small>TRANSPORTE INTELIGENTE</small></div>
+    <div className="auth-brand"><Brand tagline="Gestão de transporte" /></div>
     <section className="auth-card">
       {firstAccess ? <><p className="eyebrow">PRIMEIRO ACESSO</p><h1>Crie o<br /><span>administrador.</span></h1><p className="auth-copy">Ainda não há usuários. Use a chave de instalação configurada no servidor (tms.admin-api-key) para criar a primeira conta de administrador. Depois disso, esta tela não aparece mais.</p></>
         : <><p className="eyebrow">PLATAFORMA TMS</p><h1>Bem-vindo à<br /><span>operação.</span></h1><p className="auth-copy">Acesse sua área de trabalho para organizar entregas com clareza e controle.</p></>}
@@ -163,7 +163,7 @@ function LogisticsApp({ session, onLogout }) {
   const tripsInTransit = (data.viagens || []).filter(v => v.status === 'EM_TRANSITO').length;
   return <div className="app-shell">
     <aside className={`sidebar ${drawer ? 'open' : ''}`}>
-      <div className="side-brand"><div className="brand-mark"><Route size={19} /></div><b>mobi<span>frota</span></b><button className="icon-button mobile-only" aria-label="Fechar menu" onClick={() => setDrawer(false)}><X size={18} /></button></div>
+      <div className="side-brand"><Brand dark /><button className="icon-button mobile-only" aria-label="Fechar menu" onClick={() => setDrawer(false)}><X size={18} /></button></div>
       {NAV_SECTIONS.map(section => <nav className="side-nav" key={section}><p>{section}</p>{NAV_ITEMS.filter(item => item.section === section && (!item.adminOnly || isAdmin)).map(item => {
         const Icon = item.icon;
         const count = item.id === 'viagens' ? tripsInTransit : item.id === 'cargas' ? pendingLoads : 0;
@@ -184,6 +184,11 @@ function LogisticsApp({ session, onLogout }) {
     </main>
     {notice && <div className={`toast ${notice.kind}`}><span>{notice.kind === 'error' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}</span>{notice.message}<button onClick={() => setNotice(null)}><X size={16} /></button></div>}
   </div>;
+}
+
+/** Logo: marca geométrica (quadrado preto com detalhe laranja) + nome. */
+function Brand({ tagline, dark }) {
+  return <span className={`brand${dark ? ' on-dark' : ''}`}><span className="brand-mark" aria-hidden="true" /><span className="brand-name">mobi<span>frota</span></span>{tagline && <small>{tagline}</small>}</span>;
 }
 
 function PageHeader({ kicker, title, description, action }) {
@@ -743,9 +748,9 @@ function MapView({ stops = [], positions = [], className = '' }) {
   const center = points[0] || [-23.5505, -46.6333];
   return <div className={`map-wrap ${className}`}><MapContainer center={center} zoom={points.length > 1 ? 8 : 11} scrollWheelZoom={false}>
     <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-    {plannedPaths.map((path, index) => <Polyline key={`route${index}`} positions={path} pathOptions={{ color: '#6f92b9', weight: 3, opacity: 0.7, dashArray: '7 5' }} />)}
+    {plannedPaths.map((path, index) => <Polyline key={`route${index}`} positions={path} pathOptions={{ color: '#737373', weight: 3, opacity: 0.8, dashArray: '7 5' }} />)}
     {stops.map((stop, index) => Number.isFinite(Number(stop.latitude)) && <Marker key={`s${stop.id || index}`} position={[Number(stop.latitude), Number(stop.longitude)]} icon={markerIcon(stop.tipo === 'RETORNO_CD' ? 'cd' : stop.status === 'CONCLUIDA' ? 'done' : 'stop')}><Tooltip>{stop.tipo === 'RETORNO_CD' ? 'Retorno ao CD' : `Parada ${stop.ordem || index + 1}`}</Tooltip></Marker>)}
-    {positions.length > 0 && <><Polyline positions={positions.map(p => [Number(p.latitude), Number(p.longitude)])} pathOptions={{ color: '#3374d7', weight: 4, opacity: 0.78 }} /><Marker position={[Number(positions.at(-1).latitude), Number(positions.at(-1).longitude)]} icon={markerIcon('driver')}><Tooltip>Última posição</Tooltip></Marker></>}
+    {positions.length > 0 && <><Polyline positions={positions.map(p => [Number(p.latitude), Number(p.longitude)])} pathOptions={{ color: '#f25c05', weight: 4, opacity: 0.9 }} /><Marker position={[Number(positions.at(-1).latitude), Number(positions.at(-1).longitude)]} icon={markerIcon('driver')}><Tooltip>Última posição</Tooltip></Marker></>}
     {points.length > 1 && <FitBounds points={points} />}
   </MapContainer><div className="map-legend"><span><i className="legend-route" /> Rota</span><span><i className="legend-driver" /> GPS</span><span><i className="legend-stop" /> Paradas</span><span><i className="legend-done" /> Feitas</span></div></div>;
 }
@@ -798,7 +803,7 @@ function DriverApp({ session, onLogout }) {
   const stops = useMemo(() => trip?.paradas || [], [trip]);
   const mapPositions = history.length ? history : location ? [location] : [];
   async function logout() { stopGps(); try { await api('/api/motorista/logout', { token: session.token, method: 'POST' }); } catch { /* local logout still ends the app session */ } onLogout(); }
-  return <div className="driver-shell"><header className="driver-topbar"><div className="side-brand"><div className="brand-mark"><Route size={19} /></div><b>mobi<span>frota</span></b></div><div className="driver-top-right"><span className="driver-identity"><span className="avatar driver-avatar"><UserRound size={17} /></span><b>Área do motorista</b></span><button className="icon-button" title="Sair" onClick={logout}><LogOut size={18} /></button></div></header>
+  return <div className="driver-shell"><header className="driver-topbar"><div className="side-brand"><Brand /></div><div className="driver-top-right"><span className="driver-identity"><span className="avatar driver-avatar"><UserRound size={17} /></span><b>Área do motorista</b></span><button className="icon-button" title="Sair" onClick={logout}><LogOut size={18} /></button></div></header>
     <main className="driver-content">{loading && !trip ? <LoadingBlock /> : !trip ? <div className="driver-empty"><span className="driver-empty-icon"><Route size={25} /></span><p className="eyebrow">SUA JORNADA</p><h1>Nenhuma viagem<br />em andamento.</h1><p>Quando a logística despachar uma viagem para você, as paradas e orientações aparecerão aqui.</p><button className="button secondary" onClick={refresh}><RefreshCw size={16} /> Atualizar</button>{error && <div className="inline-error">{error}</div>}</div> : <>
       <div className="driver-welcome"><div><p className="eyebrow">VIAGEM V-{String(trip.viagemId).padStart(4, '0')} · EM OPERAÇÃO</p><h1>Boa viagem.</h1><p>Compartilhe sua localização e confirme cada parada quando chegar.</p></div><div className="driver-trip-status"><span className="status-pulse" />Em trânsito</div></div>
       {message && <div className={`driver-message ${/não|falha|erro|permita|inválid/i.test(message) ? 'warning' : ''}`}><Activity size={16} />{message}</div>}
@@ -857,7 +862,7 @@ function SuggestionsModal({ session, onClose, refresh, showNotice, onPlanned }) 
 function UsageBar({ label, pct, detail }) { return <div className="usage-bar"><div><span>{label}</span><b>{pct}%</b></div><span className="usage-track"><i style={{ width: `${Math.min(pct, 100)}%` }} /></span><small>{detail}</small></div>; }
 
 /* ===================== Indicadores ===================== */
-const SERIES = [{ key: 'noPrazo', label: 'No prazo', color: '#2f71d5' }, { key: 'atrasadas', label: 'Atrasadas', color: '#d0662f' }];
+const SERIES = [{ key: 'noPrazo', label: 'No prazo', color: '#1a1a1a' }, { key: 'atrasadas', label: 'Atrasadas', color: '#f25c05' }];
 
 function IndicatorsPage({ session, showNotice }) {
   const [days, setDays] = useState(30); const [data, setData] = useState(null); const [asTable, setAsTable] = useState(false);
@@ -949,7 +954,7 @@ function SignaturePad({ onChange }) {
     const canvas = canvasRef.current; const ratio = window.devicePixelRatio || 1; const rect = canvas.getBoundingClientRect();
     canvas.width = rect.width * ratio; canvas.height = rect.height * ratio;
     const ctx = canvas.getContext('2d'); ctx.scale(ratio, ratio); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, rect.width, rect.height);
-    ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1b2a3a';
+    ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111111';
   }, []);
   const point = e => { const r = canvasRef.current.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   function start(e) { e.preventDefault(); canvasRef.current.setPointerCapture(e.pointerId); drawing.current = true; const ctx = canvasRef.current.getContext('2d'); const [x, y] = point(e); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 0.1, y + 0.1); ctx.stroke(); }
@@ -1000,7 +1005,7 @@ function PublicTracking({ code }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (info?.etapa !== 'EM_ROTA') return; const t = setInterval(load, 60000); return () => clearInterval(t); }, [info?.etapa, load]);
   const current = TRACK_STEPS.findIndex(s => s[0] === info?.etapa);
-  return <main className="tracking-page"><div className="auth-brand"><div className="brand-mark"><Route size={21} /></div><span>mobi<span className="brand-light">frota</span></span><small>RASTREIO DE ENTREGA</small></div>
+  return <main className="tracking-page"><div className="auth-brand"><Brand tagline="Rastreio de entrega" /></div>
     <section className="auth-card tracking-card">
       {!info && !error && <LoadingBlock />}
       {error && <><h1>Rastreio indisponível</h1><p className="auth-copy">{error}</p></>}
