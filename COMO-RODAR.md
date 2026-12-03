@@ -81,7 +81,7 @@ antes de usar. Cada `git push` na `main` publica de novo.
 
 - Rode `git pull` para pegar as mudanças do grupo.
 - **Mudou uma entidade (`model/`)?** O backend não altera o banco sozinho. Crie um arquivo novo em
-  `src/main/resources/db/migration` com o próximo número (`V3__descricao.sql`, `V4__...`) e o SQL da mudança
+  `src/main/resources/db/migration` com o próximo número (`V4__descricao.sql`, `V5__...`) e o SQL da mudança
   (ex.: `ALTER TABLE caminhao ADD COLUMN eixos integer;`). Valor novo de enum também precisa de migração
   (veja o exemplo `V2__status_encerrada.sql`). Ao subir, o backend aplica sozinho o que falta.
 - **Nunca edite um `V...sql` que já foi para o GitHub.** Para corrigir, crie outro.

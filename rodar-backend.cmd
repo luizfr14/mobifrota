@@ -17,5 +17,6 @@ if not exist "config\application.properties" (
 )
 echo Usando %JAVA_HOME%
 echo Iniciando backend... aguarde a linha "Started LogisticaApplication".
-call mvnw.cmd spring-boot:run
+rem "clean" apaga a compilacao anterior: evita subir arquivos antigos (ex.: migracao removida do projeto).
+call mvnw.cmd clean spring-boot:run
 pause
