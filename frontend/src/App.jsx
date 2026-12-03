@@ -70,7 +70,7 @@ function LoginScreen({ onLogin }) {
   }
   const firstAccess = mode === 'logistica' && setup;
   return <main className="auth-page">
-    <div className="auth-brand"><Brand tagline="Gestão de transporte" /></div>
+    <div className="auth-brand"><Brand tagline="Gestão de frotas rodoviárias" /></div>
     <section className="auth-card">
       {firstAccess ? <><p className="eyebrow">PRIMEIRO ACESSO</p><h1>Crie o<br /><span>administrador.</span></h1><p className="auth-copy">Ainda não há usuários. Use a chave de instalação configurada no servidor (tms.admin-api-key) para criar a primeira conta de administrador. Depois disso, esta tela não aparece mais.</p></>
         : <><p className="eyebrow">PLATAFORMA TMS</p><h1>Bem-vindo à<br /><span>operação.</span></h1><p className="auth-copy">Acesse sua área de trabalho para organizar entregas com clareza e controle.</p></>}
@@ -186,9 +186,9 @@ function LogisticsApp({ session, onLogout }) {
   </div>;
 }
 
-/** Logo: marca geométrica (quadrado preto com detalhe laranja) + nome. */
+/** Logo oficial (frontend/public). Versão "escuro" = traço branco, para o menu preto. */
 function Brand({ tagline, dark }) {
-  return <span className={`brand${dark ? ' on-dark' : ''}`}><span className="brand-mark" aria-hidden="true" /><span className="brand-name">mobi<span>frota</span></span>{tagline && <small>{tagline}</small>}</span>;
+  return <span className="brand"><span className="brand-logo"><img src={dark ? '/mobifrota-logo-escuro.svg' : '/mobifrota-logo-claro.svg'} alt="Mobi Frota" /></span>{tagline && <small>{tagline}</small>}</span>;
 }
 
 function PageHeader({ kicker, title, description, action }) {

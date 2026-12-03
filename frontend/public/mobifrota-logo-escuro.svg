@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 10 302 84" width="906" height="252" role="img" aria-labelledby="t">
+  <title id="t">MobiFrota — Gestão de Frotas Rodoviárias</title>
+  <!-- "Mobi": traço forte -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 56.5 V23.5 L22 46 L39 23.5 V56.5"/>
+    <circle cx="65.5" cy="45" r="11.5"/>
+    <path d="M92 23.5 V56.5"/>
+    <circle cx="103.5" cy="45" r="11.5"/>
+    <path d="M130 33.5 V56.5"/>
+  </g>
+  <!-- pingo do i -->
+  <circle cx="130" cy="21.5" r="5.5" fill="#F97316"/>
+  <!-- "Frota": traço leve -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M147.5 22 V58 M147.5 22 H169 M147.5 39 H165"/>
+    <path d="M180 32 V58 M180 42 C180 35 185 32 192 32"/>
+    <circle cx="216" cy="45" r="13"/>
+    <path d="M240 24 V50 Q240 58 248 58 H251 M233 32 H249"/>
+    <circle cx="275" cy="45" r="13"/>
+    <path d="M288 32 V58"/>
+  </g>
+  <!-- slogan -->
+  <text x="2" y="85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8" font-weight="500" fill="#A8A8A8" textLength="286" lengthAdjust="spacing">GESTÃO DE FROTAS RODOVIÁRIAS</text>
+</svg>

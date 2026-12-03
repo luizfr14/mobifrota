@@ -23,15 +23,11 @@ a{color:inherit;text-decoration:none}
 td,.metric-value,.trip-numbers b,.usage small,.load-select-meta{font-variant-numeric:tabular-nums}
 
 /* ===== Marca ===== */
-.brand{display:inline-grid;grid-template-columns:auto auto;align-items:center;column-gap:10px;color:var(--ink)}
-.brand-mark{position:relative;width:24px;height:24px;border-radius:5px;background:var(--ink);grid-row:span 2}
-.brand-mark:after{content:'';position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-radius:2px;background:var(--orange)}
-.brand-name{font-size:19px;font-weight:700;letter-spacing:-.4px;line-height:1}
-.brand-name span{font-weight:400;color:var(--muted)}
-.brand small{grid-column:2;font-size:11px;font-weight:500;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);margin-top:4px}
-.brand.on-dark{color:#fff}
-.brand.on-dark .brand-mark{background:#fff}
-.brand.on-dark .brand-name span{color:#8a8a8a}
+/* O SVG do logo traz o slogan embaixo; aqui só aparece a palavra (recorte), o slogan vai em texto legível. */
+.brand{display:inline-flex;flex-direction:column;align-items:flex-start;gap:7px}
+.brand-logo{display:block;width:146px;height:24px;overflow:hidden}
+.brand-logo img{display:block;width:150px;height:auto;margin:-2px 0 0 -3px}
+.brand small{font-size:11px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--faint)}
 
 /* ===== Barra lateral ===== */
 .app-shell{min-height:100vh}
