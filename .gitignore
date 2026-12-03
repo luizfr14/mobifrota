@@ -39,3 +39,6 @@ build/
 config/*
 !config/application.properties.example
 .env
+
+### Tela embutida no pacote de publicação (gerada no build) ###
+src/main/resources/static/

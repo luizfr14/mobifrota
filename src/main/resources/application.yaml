@@ -30,6 +30,8 @@ spring:
       # registros antigos (ex.: caminhão sem tara) não travem operações que não alteram esses campos.
       jakarta.persistence.validation.mode: none
 server:
+  # Serviços de hospedagem (ex.: Render) informam a porta pela variável PORT.
+  port: ${PORT:8080}
   error:
     include-message: always
 here:

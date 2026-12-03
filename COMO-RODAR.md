@@ -1,4 +1,4 @@
-# Como rodar o Rota Certa
+# Como rodar o Mobi Frota
 
 O banco é o do grupo, no **Supabase**: não precisa instalar PostgreSQL.
 
@@ -53,6 +53,30 @@ Para usar logística e motorista ao mesmo tempo, abra o motorista em **outra aba
 Banco totalmente vazio? A tela pede **"Crie o administrador"**: use a chave de instalação
 (`tms.admin-api-key` do `config\application.properties`), seu nome, e-mail e senha.
 
+## Dados de demonstração
+
+Com o backend rodando e a chave HERE configurada, cadastra tipos, caminhões, motoristas, clientes e cargas
+fictícios (pode rodar de novo; o que já existe é mantido). Pede o e-mail e a senha do administrador e, no fim,
+mostra o usuário e a senha do app do motorista:
+```powershell
+cd tcc-mobifrota
+powershell -ExecutionPolicy Bypass -File .\dados-demo.ps1
+```
+Para o site publicado: acrescente `-Api https://ENDERECO-DO-SITE`.
+
+## Publicar na internet (Render)
+
+O `Dockerfile` monta a tela e o backend juntos: um endereço só, com HTTPS (necessário para o GPS do celular).
+
+1. Em [render.com](https://render.com), entre com a conta do GitHub dona do repositório.
+2. **New → Web Service** → escolha o repositório → **Language: Docker** → plano **Free**.
+3. Em **Environment Variables**, cadastre (mesmos valores do `config\application.properties`):
+   `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` e `HERE_API_KEY`.
+4. **Deploy**. A primeira montagem leva alguns minutos; está no ar quando o log mostrar `Started LogisticaApplication`.
+
+No plano grátis o serviço "dorme" após 15 min sem acesso e demora para acordar: abra o site uns 10 minutos
+antes de usar. Cada `git push` na `main` publica de novo.
+
 ## Antes de mexer no código
 
 - Rode `git pull` para pegar as mudanças do grupo.
@@ -79,6 +103,8 @@ Instale o PostgreSQL 17, crie o banco `logistica` (usuário `postgres`, senha `p
 | `password authentication failed` | senha do banco errada | confira a linha `spring.datasource.password` |
 | `Schema-validation: missing column` / `missing table` | alguém mudou uma entidade sem criar migração | crie o `V...sql` correspondente |
 | `Validate failed: Migrations have failed validation` | alguém editou um `V...sql` que já tinha rodado | desfaça a edição e crie uma migração nova |
-| "Configure HERE_API_KEY para calcular rotas" | sem chave HERE | preencha `here.api-key` e suba de novo |
+| "Configure a chave HERE (here.api-key)…" | sem chave HERE | apague o `#` da linha `here.api-key`, cole a chave e suba de novo |
+| "Cadastre o endereço do centro de distribuição…" | CD não cadastrado | administrador: **Configurações → Centro de distribuição** |
+| `tenant/user … not found` ao subir | projeto do Supabase pausado (7 dias sem uso) | no painel do Supabase, **Restore project** e espere alguns minutos |
 | "Muitas tentativas erradas" | 5 senhas erradas seguidas | espere 15 minutos, ou peça ao administrador para redefinir |
 | `npm run dev` não acha `package.json` | terminal na pasta errada | rode dentro de `tcc-mobifrota\frontend` |

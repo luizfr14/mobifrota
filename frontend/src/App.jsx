@@ -70,7 +70,7 @@ function LoginScreen({ onLogin }) {
   }
   const firstAccess = mode === 'logistica' && setup;
   return <main className="auth-page">
-    <div className="auth-brand"><div className="brand-mark"><Route size={21} /></div><span>rota<span className="brand-light">certa</span></span><small>TRANSPORTE INTELIGENTE</small></div>
+    <div className="auth-brand"><div className="brand-mark"><Route size={21} /></div><span>mobi<span className="brand-light">frota</span></span><small>TRANSPORTE INTELIGENTE</small></div>
     <section className="auth-card">
       {firstAccess ? <><p className="eyebrow">PRIMEIRO ACESSO</p><h1>Crie o<br /><span>administrador.</span></h1><p className="auth-copy">Ainda não há usuários. Use a chave de instalação configurada no servidor (tms.admin-api-key) para criar a primeira conta de administrador. Depois disso, esta tela não aparece mais.</p></>
         : <><p className="eyebrow">PLATAFORMA TMS</p><h1>Bem-vindo à<br /><span>operação.</span></h1><p className="auth-copy">Acesse sua área de trabalho para organizar entregas com clareza e controle.</p></>}
@@ -93,7 +93,7 @@ function LoginScreen({ onLogin }) {
       </form>
       <div className="auth-hint"><ShieldCheck size={16} /> {mode === 'logistica' ? 'Acesso individual: cada ação fica registrada com o seu nome.' : 'Usuário e senha fornecidos pela logística.'}</div>
     </section>
-    <footer className="auth-footer">© 2026 Rota Certa <span>·</span> Gestão que move</footer>
+    <footer className="auth-footer">© 2026 Mobi Frota <span>·</span> Gestão que move</footer>
   </main>;
 }
 
@@ -163,7 +163,7 @@ function LogisticsApp({ session, onLogout }) {
   const tripsInTransit = (data.viagens || []).filter(v => v.status === 'EM_TRANSITO').length;
   return <div className="app-shell">
     <aside className={`sidebar ${drawer ? 'open' : ''}`}>
-      <div className="side-brand"><div className="brand-mark"><Route size={19} /></div><b>rota<span>certa</span></b><button className="icon-button mobile-only" aria-label="Fechar menu" onClick={() => setDrawer(false)}><X size={18} /></button></div>
+      <div className="side-brand"><div className="brand-mark"><Route size={19} /></div><b>mobi<span>frota</span></b><button className="icon-button mobile-only" aria-label="Fechar menu" onClick={() => setDrawer(false)}><X size={18} /></button></div>
       {NAV_SECTIONS.map(section => <nav className="side-nav" key={section}><p>{section}</p>{NAV_ITEMS.filter(item => item.section === section && (!item.adminOnly || isAdmin)).map(item => {
         const Icon = item.icon;
         const count = item.id === 'viagens' ? tripsInTransit : item.id === 'cargas' ? pendingLoads : 0;
@@ -173,7 +173,7 @@ function LogisticsApp({ session, onLogout }) {
     </aside>
     {drawer && <button className="scrim" aria-label="Fechar navegação" onClick={() => setDrawer(false)} />}
     <main className="main-area">
-      <header className="topbar"><button className="icon-button mobile-only" aria-label="Abrir menu" onClick={() => setDrawer(true)}><Menu size={20} /></button><div className="breadcrumbs"><span>Rota Certa</span><ChevronRight size={15} /><b>{NAV_ITEMS.find(i => i.id === page)?.label || 'Operação'}</b></div><div className="top-actions"><button className="button secondary compact" title="Recarregar os dados do servidor" disabled={busy} onClick={() => refresh()}><RefreshCw size={15} className={busy ? 'spin' : ''} /> Atualizar</button></div></header>
+      <header className="topbar"><button className="icon-button mobile-only" aria-label="Abrir menu" onClick={() => setDrawer(true)}><Menu size={20} /></button><div className="breadcrumbs"><span>Mobi Frota</span><ChevronRight size={15} /><b>{NAV_ITEMS.find(i => i.id === page)?.label || 'Operação'}</b></div><div className="top-actions"><button className="button secondary compact" title="Recarregar os dados do servidor" disabled={busy} onClick={() => refresh()}><RefreshCw size={15} className={busy ? 'spin' : ''} /> Atualizar</button></div></header>
       <div className="page-content">
         {page === 'inicio' && <Overview data={data} go={go} openPlanner={openPlanner} onSelectTrip={id => { setSelectedTrip(id); go('viagens'); }} />}
         {page === 'viagens' && <TripPage {...common} selectedTrip={selectedTrip} setSelectedTrip={setSelectedTrip} plannerRequested={plannerRequested} clearPlannerRequest={() => setPlannerRequested(false)} />}
@@ -794,7 +794,7 @@ function DriverApp({ session, onLogout }) {
   const stops = useMemo(() => trip?.paradas || [], [trip]);
   const mapPositions = history.length ? history : location ? [location] : [];
   async function logout() { stopGps(); try { await api('/api/motorista/logout', { token: session.token, method: 'POST' }); } catch { /* local logout still ends the app session */ } onLogout(); }
-  return <div className="driver-shell"><header className="driver-topbar"><div className="side-brand"><div className="brand-mark"><Route size={19} /></div><b>rota<span>certa</span></b></div><div className="driver-top-right"><span className="driver-identity"><span className="avatar driver-avatar"><UserRound size={17} /></span><b>Área do motorista</b></span><button className="icon-button" title="Sair" onClick={logout}><LogOut size={18} /></button></div></header>
+  return <div className="driver-shell"><header className="driver-topbar"><div className="side-brand"><div className="brand-mark"><Route size={19} /></div><b>mobi<span>frota</span></b></div><div className="driver-top-right"><span className="driver-identity"><span className="avatar driver-avatar"><UserRound size={17} /></span><b>Área do motorista</b></span><button className="icon-button" title="Sair" onClick={logout}><LogOut size={18} /></button></div></header>
     <main className="driver-content">{loading && !trip ? <LoadingBlock /> : !trip ? <div className="driver-empty"><span className="driver-empty-icon"><Route size={25} /></span><p className="eyebrow">SUA JORNADA</p><h1>Nenhuma viagem<br />em andamento.</h1><p>Quando a logística despachar uma viagem para você, as paradas e orientações aparecerão aqui.</p><button className="button secondary" onClick={refresh}><RefreshCw size={16} /> Atualizar</button>{error && <div className="inline-error">{error}</div>}</div> : <>
       <div className="driver-welcome"><div><p className="eyebrow">VIAGEM V-{String(trip.viagemId).padStart(4, '0')} · EM OPERAÇÃO</p><h1>Boa viagem.</h1><p>Compartilhe sua localização e confirme cada parada quando chegar.</p></div><div className="driver-trip-status"><span className="status-pulse" />Em trânsito</div></div>
       {message && <div className={`driver-message ${/não|falha|erro|permita|inválid/i.test(message) ? 'warning' : ''}`}><Activity size={16} />{message}</div>}
@@ -809,7 +809,7 @@ function DriverApp({ session, onLogout }) {
         <section className="driver-safety"><ShieldCheck size={19} /><div><b>Você no controle</b><p>Sua localização é compartilhada apenas durante a viagem ativa. Cada entrega precisa da sua confirmação.</p></div></section>
       </div></div></>}
     {deliveryOpen && nextStop && <DeliveryModal stop={nextStop} busy={busy} onClose={() => setDeliveryOpen(false)} onConfirm={async payload => { const result = await driverAction(`/api/motorista/cargas/${nextStop.cargaId}/confirmar-entrega`, payload, 'Entrega registrada. A próxima parada foi liberada.'); if (result === true) setDeliveryOpen(false); return result; }} />}
-    </main><footer className="driver-footer">Rota Certa · Transporte inteligente <span>·</span> Sua sessão é protegida</footer>
+    </main><footer className="driver-footer">Mobi Frota · Transporte inteligente <span>·</span> Sua sessão é protegida</footer>
   </div>;
 }
 
@@ -996,7 +996,7 @@ function PublicTracking({ code }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (info?.etapa !== 'EM_ROTA') return; const t = setInterval(load, 60000); return () => clearInterval(t); }, [info?.etapa, load]);
   const current = TRACK_STEPS.findIndex(s => s[0] === info?.etapa);
-  return <main className="tracking-page"><div className="auth-brand"><div className="brand-mark"><Route size={21} /></div><span>rota<span className="brand-light">certa</span></span><small>RASTREIO DE ENTREGA</small></div>
+  return <main className="tracking-page"><div className="auth-brand"><div className="brand-mark"><Route size={21} /></div><span>mobi<span className="brand-light">frota</span></span><small>RASTREIO DE ENTREGA</small></div>
     <section className="auth-card tracking-card">
       {!info && !error && <LoadingBlock />}
       {error && <><h1>Rastreio indisponível</h1><p className="auth-copy">{error}</p></>}
@@ -1013,7 +1013,7 @@ function PublicTracking({ code }) {
         <p className="privacy-note"><ShieldCheck size={14} /> Por segurança, não mostramos a localização exata do veículo nem detalhes da carga.</p>
       </>}
     </section>
-    <footer className="auth-footer">Rota Certa <span>·</span> Este link é pessoal; não o compartilhe publicamente.</footer>
+    <footer className="auth-footer">Mobi Frota <span>·</span> Este link é pessoal; não o compartilhe publicamente.</footer>
   </main>;
 }
 

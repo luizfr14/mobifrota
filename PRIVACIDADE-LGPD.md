@@ -1,4 +1,4 @@
-# Privacidade e LGPD — Rota Certa
+# Privacidade e LGPD — Mobi Frota
 
 Inventário dos dados pessoais tratados pelo sistema, com finalidade, base legal provável e medidas adotadas.
 É um levantamento técnico para o TCC, não um parecer jurídico. Uma operação real precisaria de revisão pelo

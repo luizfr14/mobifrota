@@ -1,4 +1,6 @@
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '');
+// Em desenvolvimento (npm run dev) a API fica no backend local. No site publicado, a tela e a API
+// estão no mesmo endereço, então as chamadas são relativas ("/api/...").
+const API_URL = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')).replace(/\/$/, '');
 
 /** Chamada à API. `token` = sessão da logística ou do motorista (Bearer). */
 export async function api(path, { token, ...options } = {}) {
@@ -12,7 +14,7 @@ export async function api(path, { token, ...options } = {}) {
     response = await fetch(`${API_URL}${path}`, { ...options, headers });
   } catch (e) {
     console.error(`[API] ${method} ${path} → sem resposta (backend desligado ou bloqueado por CORS)`, e);
-    throw new Error(`Não foi possível conectar à API em ${API_URL}. Verifique se o backend está em execução.`);
+    throw new Error(`Não foi possível conectar à API em ${API_URL || window.location.origin}. Verifique se o backend está em execução.`);
   }
   if (response.status === 204) return null;
   const type = response.headers.get('content-type') || '';
